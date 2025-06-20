@@ -3,14 +3,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
-import 'package:store/core/theme/app_colors.dart';
-import 'package:store/core/theme/app_font_style.dart';
-import 'package:store/feature/model/cart_provider.dart';
-import 'package:store/feature/model/dark_mode_provider.dart';
-import 'package:store/feature/model/product_model.dart';
-import 'package:store/feature/model/wish_list_provider.dart';
-import 'package:store/feature/widget/custom_button.dart';
-import 'package:store/feature/widget/custom_title.dart';
+import 'package:lavanda/core/theme/app_colors.dart';
+import 'package:lavanda/core/theme/app_font_style.dart';
+import 'package:lavanda/feature/model/cart_provider.dart';
+import 'package:lavanda/feature/model/dark_mode_provider.dart';
+import 'package:lavanda/feature/model/product_model.dart';
+import 'package:lavanda/feature/model/wish_list_provider.dart';
+import 'package:lavanda/feature/widget/custom_button.dart';
+import 'package:lavanda/feature/widget/custom_title.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;

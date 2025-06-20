@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:store/core/theme/app_colors.dart';
+import 'package:lavanda/core/theme/app_colors.dart';
 
 class CustomFlashSale extends StatelessWidget {
   const CustomFlashSale({

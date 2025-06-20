@@ -1,5 +1,5 @@
 // import 'package:flutter/material.dart';
-// import 'package:store/feature/model/product_model.dart';
+// import 'package:lavanda/feature/model/product_model.dart';
 // class CartProvider with ChangeNotifier {
 //   int _quantity = 1;
 //   List<Product> _cartItems = [];
@@ -39,7 +39,7 @@
 // }
 
 import 'package:flutter/material.dart';
-import 'package:store/feature/model/product_model.dart';
+import 'package:lavanda/feature/model/product_model.dart';
 
 /// A single item in the cart with product and quantity.
 class CartItem {

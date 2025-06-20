@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:store/feature/model/product_model.dart';
+import 'package:lavanda/feature/model/product_model.dart';
 
 class ProductProvider extends ChangeNotifier {
   final List<Product> _allProducts = [];

@@ -5,14 +5,14 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:iconly/iconly.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:provider/provider.dart';
-import 'package:store/core/theme/app_colors.dart';
-import 'package:store/feature/model/cart_provider.dart';
-import 'package:store/feature/model/dark_mode_provider.dart';
-import 'package:store/feature/model/product_model.dart';
-import 'package:store/feature/screen/check_out_screen.dart';
-import 'package:store/feature/screen/product_details_screen.dart';
-import 'package:store/feature/widget/custom_button.dart';
-import 'package:store/feature/widget/custom_cart_product_container.dart';
+import 'package:lavanda/core/theme/app_colors.dart';
+import 'package:lavanda/feature/model/cart_provider.dart';
+import 'package:lavanda/feature/model/dark_mode_provider.dart';
+import 'package:lavanda/feature/model/product_model.dart';
+import 'package:lavanda/feature/screen/check_out_screen.dart';
+import 'package:lavanda/feature/screen/product_details_screen.dart';
+import 'package:lavanda/feature/widget/custom_button.dart';
+import 'package:lavanda/feature/widget/custom_cart_product_container.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});

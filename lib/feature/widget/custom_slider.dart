@@ -2,8 +2,8 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:store/core/theme/app_colors.dart';
-import 'package:store/feature/model/dark_mode_provider.dart';
+import 'package:lavanda/core/theme/app_colors.dart';
+import 'package:lavanda/feature/model/dark_mode_provider.dart';
 
 class CustomSlider extends StatefulWidget {
   const CustomSlider({

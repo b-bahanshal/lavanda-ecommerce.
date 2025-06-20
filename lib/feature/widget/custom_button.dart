@@ -5,8 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
-import 'package:store/core/theme/app_colors.dart';
-import 'package:store/feature/model/dark_mode_provider.dart';
+import 'package:lavanda/core/theme/app_colors.dart';
+import 'package:lavanda/feature/model/dark_mode_provider.dart';
 
 class CustomButton extends StatelessWidget {
   CustomButton({

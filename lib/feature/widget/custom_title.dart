@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:store/core/theme/app_font_style.dart';
+import 'package:lavanda/core/theme/app_font_style.dart';
 
 class CustomTitle extends StatelessWidget {
   const CustomTitle({super.key, required this.title});

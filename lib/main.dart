@@ -2,12 +2,12 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:store/core/comment_widget/root_widget.dart';
-import 'package:store/core/theme/app_theme.dart';
-import 'package:store/feature/model/cart_provider.dart';
-import 'package:store/feature/model/dark_mode_provider.dart';
-import 'package:store/feature/model/product_provider.dart';
-import 'package:store/feature/model/wish_list_provider.dart';
+import 'package:lavanda/core/comment_widget/root_widget.dart';
+import 'package:lavanda/core/theme/app_theme.dart';
+import 'package:lavanda/feature/model/cart_provider.dart';
+import 'package:lavanda/feature/model/dark_mode_provider.dart';
+import 'package:lavanda/feature/model/product_provider.dart';
+import 'package:lavanda/feature/model/wish_list_provider.dart';
 
 void main() {
   runApp(
