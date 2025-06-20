@@ -65,7 +65,7 @@ class CustomCartProductContainer extends StatelessWidget {
           _buildProductImage(
             Provider.of<UiProvider>(context, listen: false).isDark
                 ? AppColors.backgroundColorDark
-                : AppColors.backgroundColor,
+                : AppColors.background,
             Provider.of<UiProvider>(context, listen: false).isDark
                 ? AppColors.background
                 : Colors.transparent,

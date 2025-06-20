@@ -5,7 +5,6 @@ import 'dart:io' show HttpException, SocketException;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:http/http.dart' as http;
-import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 import 'package:store/core/comment_widget/app_bar_widget.dart';
 import 'package:store/core/theme/app_colors.dart';
@@ -17,11 +16,10 @@ import 'package:store/feature/model/wish_list_provider.dart';
 import 'package:store/feature/screen/cart_screen.dart';
 import 'package:store/feature/screen/cateogry_screen.dart';
 import 'package:store/feature/screen/product_details_screen.dart';
+import 'package:store/feature/screen/product_screen.dart';
 import 'package:store/feature/widget/custom_category.dart';
-import 'package:store/feature/widget/custom_search_text_field.dart';
 import 'package:store/feature/widget/custom_slider.dart';
 import 'package:store/feature/widget/custom_slider_images.dart';
-import 'package:store/feature/widget/custom_time_close.dart';
 import 'package:store/feature/widget/custom_title.dart';
 import 'package:store/feature/widget/custom_product_container.dart';
 
@@ -33,77 +31,43 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int selectedIndex = 0; // المتغير لتخزين الزر المختار
-
-  String? imageUrl;
+  int selectedIndex = 0;
 
   Future<List<Product>> fetchProducts() async {
     try {
       final response = await http
-          .get(Uri.parse('https://dummyjson.com/products'))
-          .timeout(const Duration(seconds: 10)); // إضافة timeout
+          .get(Uri.parse('https://dummyjson.com/products?limit=100'))
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body) as Map<String, dynamic>;
         final List<dynamic> productsJson = data['products'];
 
-        return productsJson.map((json) {
-          try {
-            return Product.fromJson(json);
-          } catch (e) {
-            throw Exception('Failed to parse product: ${e.toString()}');
-          }
-        }).toList();
+        final products =
+            productsJson.map((json) {
+              return Product.fromJson(json);
+            }).toList();
+
+        print('Fetched ${products.length} products');
+        return products;
       } else {
+        print('Error: Request failed with status: ${response.statusCode}');
         throw HttpException(
           'Request failed with status: ${response.statusCode}',
         );
       }
-    } on SocketException {
+    } on SocketException catch (e) {
+      print('No internet connection: $e');
       throw 'No internet connection';
-    } on TimeoutException {
+    } on TimeoutException catch (e) {
+      print('Request timed out: $e');
       throw 'Request timed out';
-    } on FormatException {
+    } on FormatException catch (e) {
+      print('Invalid data format: $e');
       throw 'Invalid data format';
-    } on HttpException {
-      rethrow; // إعادة رمي الاستثناءات الخاصة بـ HTTP
     } catch (e) {
+      print('Unknown error: $e');
       throw 'Unknown error: ${e.toString()}';
-    }
-  }
-
-  // List clothCategories = [
-  //   'ALL',
-  //   'Shirt',
-  //   'T-Shirt',
-  //   'Pants',
-  //   'Dress',
-  //   'Skirt',
-  //   'Shoes',
-  //   'Jacket',
-  //   'Hat',
-  //   'Accessories',
-  // ];
-  // List categories = ['ALL', 'Man', 'Woman', 'Boy', 'Girl', 'Baby'];
-
-  //  final ProductRepository _repository = ProductRepository();
-
-  @override
-  void initState() {
-    super.initState();
-    _loadProducts();
-  }
-
-  void _loadProducts() async {
-    try {
-      final products = await fetchProducts();
-      final productProvider = Provider.of<ProductProvider>(
-        context,
-        listen: false,
-      );
-      productProvider.setProducts(products);
-    } catch (e) {
-      print('Error fetching products: $e');
     }
   }
 
@@ -115,9 +79,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final wishlist = Provider.of<WishlistProvider>(context);
+    final isDark = Provider.of<UiProvider>(context).isDark;
 
     return Scaffold(
-      // ========== APP BAR ==========
       appBar: AppBarWidget(
         title: "Mukalla, Yemen",
         onTap: () {
@@ -126,62 +90,46 @@ class _HomeScreenState extends State<HomeScreen> {
           ).push(MaterialPageRoute(builder: (context) => CartScreen()));
         },
       ),
-
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: Column(
             children: [
-              // ========== SEARCH BAR ==========
-              CustomSearchTextField(
-                hint: 'Search',
-                prefixIcon: IconlyBroken.search,
-                suffixIcon: IconlyLight.filter,
-                filled: true,
-                enabled: true,
-              ),
-              SizedBox(height: 20.h),
-
-              // ========== SLIDER ==========
+              // Slider Title + See All
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  CustomTitle(title: "Spacial Offers"),
-                  Text("See All", style: AppTextStyles.bodyMedium(context)),
+                  CustomTitle(title: "Special Offers"),
+                  // CustomTimeClose(),
                 ],
               ),
               SizedBox(height: 20.h),
 
+              // Slider
               CustomSlider(
                 itemCount: sliderImages.length,
                 itemBuilder: (context, index, realIndex) {
                   return CustomSliderImages(image: sliderImages[index]);
                 },
-                height: 120.h, // يمكنك تغيير الارتفاع
-                viewportFraction: 1, // يمكنك تغيير حجم العنصر المعروض
+                height: 120.h,
+                viewportFraction: 1,
               ),
               SizedBox(height: 20.h),
 
-              // ========== CATEGORY ==========
-              // CustomTitle(
-              //   title: "Category",
-              //   color: AppColors.title,
-              //   fontSize: 18.sp,
-              // ),
+              // Categories (from products)
               FutureBuilder<List<Product>>(
                 future: fetchProducts(),
                 builder: (context, snapshot) {
+                  final productProvider = Provider.of<ProductProvider>(
+                    context,
+                    listen: false,
+                  );
+
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 20),
                       child: CircularProgressIndicator(
-                        color:
-                            Provider.of<UiProvider>(
-                                  context,
-                                  listen: false,
-                                ).isDark
-                                ? AppColors.text
-                                : AppColors.title,
+                        color: isDark ? AppColors.text : AppColors.title,
                       ),
                     );
                   } else if (snapshot.hasError) {
@@ -203,11 +151,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   } else if (snapshot.hasData) {
                     final products = snapshot.data!;
 
-                    // استخراج الفئات الفريدة لتجنب التكرار
+                    // تحديث ProductProvider بالمنتجات الجديدة
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      productProvider.setProducts(products);
+                    });
+
+                    // استخراج الفئات الفريدة
                     final uniqueCategories =
                         products
                             .map((product) => product.category)
-                            .toSet() // تحويل إلى مجموعة لتجنب التكرار
+                            .toSet()
                             .toList();
 
                     return Container(
@@ -220,23 +173,20 @@ class _HomeScreenState extends State<HomeScreen> {
                         itemCount: uniqueCategories.length,
                         itemBuilder: (context, index) {
                           final category = uniqueCategories[index];
-
-                          // البحث عن أول منتج يحتوي على هذه الفئة لاستخدام صورته
                           final productWithImage = products.firstWhere(
-                            (product) => product.category == category,
+                            (p) => p.category == category,
                           );
 
                           return Container(
                             margin: EdgeInsets.only(right: 35),
                             child: CustomCategory(
-                              text: category, // النص هو اسم الفئة (String)
+                              text: category,
                               imageUrl:
-                                  productWithImage
-                                      .thumbnail, // استخدام صورة المنتج كصورة للفئة
+                                  productWithImage.thumbnail.isNotEmpty
+                                      ? productWithImage.thumbnail
+                                      : '',
                               color: AppColors.secondry,
                               onTap: () {
-                                // // التنقل إلى صفحة الفئة عند الضغط
-
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
@@ -257,56 +207,50 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
 
-              // ========== Most Populer ==========
+              SizedBox(height: 20.h),
+
+              // Most Popular Title and Timer
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  CustomTitle(title: "Most Populer"),
-                  CustomTimeClose(),
+                  CustomTitle(title: "Most Popular"),
+
+                  InkWell(
+                    highlightColor: Colors.transparent,
+                    splashColor: Colors.transparent,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ProductScreen(),
+                        ),
+                      );
+                    },
+
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          width: 1,
+                          color: isDark ? AppColors.text : AppColors.title,
+                        ),
+                      ),
+                      child: Text(
+                        "See All",
+                        style: AppTextStyles.bodyMedium(context),
+                      ),
+                    ),
+                  ),
                 ],
               ),
 
-              // Container(
-              //   height: 60.h,
-              //   padding: EdgeInsets.symmetric(vertical: 10),
-              //   width: double.maxFinite,
-              //   child: ListView.builder(
-              //     shrinkWrap: true,
-              //     scrollDirection: Axis.horizontal,
-              //     itemCount: categories.length,
-              //     itemBuilder: (context, index) {
-              //       bool isSelected =
-              //           index == selectedIndex; // تحقق إذا كان الزر هو المختار
-              //       return Container(
-              //         margin: EdgeInsets.only(right: 10),
-              //         child: GestureDetector(
-              //           onTap: () {
-              //             setState(() {
-              //               selectedIndex = index; // تحديث الزر المختار
-              //             });
-              //           },
-              //           child: CustomFlashSale(
-              //             text: categories[index],
-              //             onTap: () {
-              //               setState(() {
-              //                 selectedIndex = index; // تحديث الزر المختار
-              //               });
-              //             },
-              //             color:
-              //                 isSelected
-              //                     ? AppColors.primary
-              //                     : AppColors.backgroundColor,
-              //             textcolor:
-              //                 isSelected ? AppColors.text : AppColors.title,
-              //           ),
-              //         ),
-              //       );
-              //     },
-              //   ),
-              // ),
               SizedBox(height: 20.h),
 
-              // ========== CUSTOM PRODUCT CONTAINER ==========
+              // Products Grid
               FutureBuilder<List<Product>>(
                 future: fetchProducts(),
                 builder: (context, snapshot) {
@@ -314,13 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     return Padding(
                       padding: const EdgeInsets.only(top: 40),
                       child: CircularProgressIndicator(
-                        color:
-                            Provider.of<UiProvider>(
-                                  context,
-                                  listen: false,
-                                ).isDark
-                                ? AppColors.text
-                                : AppColors.title,
+                        color: isDark ? AppColors.text : AppColors.title,
                       ),
                     );
                   } else if (snapshot.hasError) {
@@ -351,18 +289,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisSpacing: 15,
                         childAspectRatio: 0.6,
                       ),
-
-                      itemCount:
-                          products
-                              .length, // استخدام عدد المنتجات الفعلي بدلاً من 10
-
+                      itemCount: 14,
                       itemBuilder: (context, index) {
                         final product = products[index];
                         return CustomProductContainer(
                           productName: product.title,
                           price: product.price,
-                          stock: product.stock,
-                          imageUrl: product.thumbnail,
+                          stock: product.availabilityStatus,
+                          imageUrl:
+                              product.thumbnail.isNotEmpty
+                                  ? product.thumbnail
+                                  : '',
                           onTap: () {
                             Navigator.push(
                               context,
@@ -377,15 +314,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             (item) => item.id == product.id,
                           ),
                           onFavoriteTap: () {
-                            // if (wishlist.wishlistItems.any(
-                            //   (item) => item.id == product.id,
-                            // )) {
-                            //   wishlist.removeFromWishlist(
-                            //     product.id.toString(),
-                            //   );
-                            // } else {
-                            //   wishlist.addToWishlist(product);
-                            // }
+                            // يمكنك تفعيل منطق الإضافة/الحذف من المفضلة هنا
                           },
                           rating: product.rating,
                         );

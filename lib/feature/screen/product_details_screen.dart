@@ -24,30 +24,33 @@ class ProductDetailsScreen extends StatefulWidget {
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   int _selectedImageIndex = 0;
   bool isFavoriteSelected = false;
-  // String? selectedSize;
-  // List<String> sizes = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
-  // String? selectedColor;
-  // // List<String> colors = ['blue', 'red', 'brown', 'green', 'black', 'white'];
-  // Color _getStockColor(int totalStock, int selectedQuantity) {
-  //   final available = totalStock - selectedQuantity;
-  //   if (available <= 0) return Colors.red;
-  //   if (available < 10) return Colors.orange;
-  //   if (available < 50) return Colors.green.shade300;
-  //   return Colors.green;
-  // }
-  // String _getStockText(int totalStock, int selectedQuantity) {
-  //   final available = totalStock - selectedQuantity;
-  //   if (available <= 0) return 'Out of Stock';
-  //   if (available == 1) return 'Only 1 item left';
-  //   if (available < 10) return 'Only $available items left';
-  //   return '$available items available';
-  // }
+
+  // دالة لتحديد لون المخزون بناء على الكمية المتبقية
+  Color _getStockColor(int availableStock) {
+    if (availableStock <= 0) return Colors.red;
+    if (availableStock < 10) return Colors.orange;
+    if (availableStock < 50) return Colors.green.shade300;
+    return Colors.green;
+  }
+
+  // دالة لعرض نص المخزون المتبقي
+  String _getStockText(int availableStock) {
+    if (availableStock <= 0) return 'Out of Stock';
+    if (availableStock == 1) return 'Only 1 item left';
+    if (availableStock < 10) return 'Only $availableStock items left';
+    return '$availableStock items available';
+  }
 
   @override
   Widget build(BuildContext context) {
     final images = widget.product.images;
     final mainImageUrl = images.isNotEmpty ? images[_selectedImageIndex] : null;
     final cartProvider = Provider.of<CartProvider>(context);
+
+    // حساب المخزون المتبقي
+    final availableStock =
+        widget.product.stock -
+        cartProvider.getProductQuantity("${widget.product.id}");
 
     return Scaffold(
       body: Stack(
@@ -208,8 +211,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                             : AppColors.title,
                                     width: 0.5,
                                   ),
-
-                                  // color: AppColors.title,
                                 ),
                                 child: Icon(
                                   Icons.arrow_back,
@@ -224,69 +225,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 ),
                               ),
                             ),
-
-                            // Container(
-                            //   padding: EdgeInsets.symmetric(
-                            //     horizontal: 16.w,
-                            //     vertical: 8.h,
-                            //   ),
-                            //   // decoration: BoxDecoration(
-                            //   //   color: AppColors.backgroundColor.withOpacity(
-                            //   //     0.8,
-                            //   //   ),
-                            //   //   borderRadius: BorderRadius.circular(20.r),
-                            //   // ),
-                            //   child: Text(
-                            //     "Product Details",
-                            //     style: TextStyle(
-                            //       fontSize: 18.sp,
-                            //       color: AppColors.title,
-                            //       fontWeight: FontWeight.bold,
-                            //     ),
-                            //   ),
-                            // ),
-                            // Consumer<WishlistProvider>(
-                            //   builder: (context, wishlist, child) {
-                            //     final isFavorite = wishlist.isInWishlist(
-                            //       "${widget.product.id}",
-                            //     );
-                            //     return GestureDetector(
-                            //       onTap: () {
-                            //         if (isFavorite) {
-                            //           wishlist.removeFromWishlist(
-                            //             "${widget.product.id}",
-                            //           );
-                            //           setState(() {
-                            //             widget.product.isFavorite =
-                            //                 false; // ✅ تعيين صحيح
-                            //           });
-                            //         } else {
-                            //           wishlist.addToWishlist(widget.product);
-                            //           setState(() {
-                            //             widget.product.isFavorite =
-                            //                 true; // ✅ تعيين صحيح
-                            //           });
-                            //         }
-                            //       },
-                            //       child: Container(
-                            //         width: 40.w,
-                            //         height: 40.h,
-                            //         decoration: BoxDecoration(
-                            //           shape: BoxShape.circle,
-                            //           color: AppColors.backgroundColor
-                            //               .withOpacity(0.8),
-                            //         ),
-                            //         child: Icon(
-                            //           isFavorite
-                            //               ? IconlyBold.heart
-                            //               : IconlyLight.heart,
-                            //           color:
-                            //               isFavorite ? AppColors.title : null,
-                            //         ),
-                            //       ),
-                            //     );
-                            //   },
-                            // ),
                           ],
                         ),
                       ),
@@ -303,51 +241,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Column(
-                      //   children: [
-                      //     LinearProgressIndicator(
-                      //       value:
-                      //           (widget.product.stock - _quantity) /
-                      //           widget.product.stock,
-                      //       backgroundColor: Colors.grey[200],
-                      //       valueColor: AlwaysStoppedAnimation<Color>(
-                      //         _getStockColor(widget.product.stock, _quantity),
-                      //       ),
-                      //     ),
-                      //     SizedBox(height: 5.h),
-                      //     Text(
-                      //       _getStockText(widget.product.stock, _quantity),
-                      //       style: TextStyle(
-                      //         color: _getStockColor(
-                      //           widget.product.stock,
-                      //           _quantity,
-                      //         ),
-                      //         fontSize: 12,
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-                      // SizedBox(height: 15.h),
-                      Row(
-                        children: [
-                          Icon(
-                            IconlyLight.category,
-                            size: 16.sp,
-                            color: AppColors.subTitle,
-                          ),
-                          SizedBox(width: 4.w),
-                          Row(
-                            children: [
-                              Text(
-                                widget.product.brand,
-                                style: AppTextStyles.bodyMedium(context),
-                              ),
-                              SizedBox(width: 20.w),
-                            ],
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 10.h),
+                      // SizedBox(height: 10.h),
 
                       // Title and Price
                       Row(
@@ -371,20 +265,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                       "${widget.product.id}",
                                     );
                                     setState(() {
-                                      widget.product.isFavorite =
-                                          false; // ✅ تعيين صحيح
+                                      widget.product.isFavorite = false;
                                     });
                                   } else {
                                     wishlist.addToWishlist(widget.product);
                                     setState(() {
-                                      widget.product.isFavorite =
-                                          true; // ✅ تعيين صحيح
+                                      widget.product.isFavorite = true;
                                     });
                                   }
                                 },
                                 child: Container(
-                                  width: 40.w,
-
+                                  width: 60.w,
                                   child: Icon(
                                     isFavorite
                                         ? IconlyBold.heart
@@ -410,42 +301,58 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
                       // Category and Rating
                       Row(
-                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            width: 85.w,
-                            height: 24.h,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color:
-                                    Provider.of<UiProvider>(
-                                          context,
-                                          listen: false,
-                                        ).isDark
-                                        ? AppColors.background
-                                        : Colors.transparent,
-                              ),
-                              borderRadius: BorderRadius.circular(7),
-                              color:
-                                  Provider.of<UiProvider>(
-                                        context,
-                                        listen: false,
-                                      ).isDark
-                                      ? AppColors.backgroundColorDark
-                                      : AppColors.background,
-                            ),
-                            child: Text(
-                              "${widget.product.stock} available",
-                              style: TextStyle(
-                                fontSize: 11.sp,
+                          Row(
+                            children: [
+                              Icon(
+                                IconlyLight.category,
+                                size: 16.sp,
                                 color: AppColors.subTitle,
                               ),
-                            ),
+                              SizedBox(width: 4.w),
+                              Row(
+                                children: [
+                                  Text(
+                                    widget.product.category,
+                                    style: AppTextStyles.bodyMedium(context),
+                                  ),
+                                  SizedBox(width: 20.w),
+                                ],
+                              ),
+                            ],
                           ),
+                          // Container(
+                          //   padding: EdgeInsets.symmetric(
+                          //     horizontal: 10,
+                          //     vertical: 5,
+                          //   ),
+                          //   decoration: BoxDecoration(
+                          //     border: Border.all(
+                          //       color:
+                          //           Provider.of<UiProvider>(
+                          //                 context,
+                          //                 listen: false,
+                          //               ).isDark
+                          //               ? AppColors.background
+                          //               : Colors.transparent,
+                          //     ),
+                          //     borderRadius: BorderRadius.circular(7),
+                          //     color:
+                          //         Provider.of<UiProvider>(
+                          //               context,
+                          //               listen: false,
+                          //             ).isDark
+                          //             ? AppColors.backgroundColorDark
+                          //             : AppColors.background,
+                          //   ),
+                          //   child: Text(
+                          //     "${availableStock} available",
+                          //     style: TextStyle(
+                          //       fontSize: 11.sp,
+                          //       color: AppColors.subTitle,
+                          //     ),
+                          //   ),
+                          // ),
                           SizedBox(width: 20.w),
                           Row(
                             children: [
@@ -457,22 +364,49 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                           context,
                                           listen: false,
                                         ).isDark
-                                        ? AppColors.backgroundColor
+                                        ? AppColors.subTitle
                                         : AppColors.title,
                               ),
                               SizedBox(width: 4.w),
                               Text(
                                 "${widget.product.rating}",
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  color: AppColors.subTitle,
-                                ),
+                                style: AppTextStyles.bodyMedium(context),
                               ),
                             ],
+                          ),
+                          SizedBox(width: 80.w),
+
+                          Text(
+                            '\$ ${widget.product.price.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ],
                       ),
                       SizedBox(height: 20.h),
+                      // عرض حالة المخزون
+                      Column(
+                        children: [
+                          LinearProgressIndicator(
+                            value: availableStock / widget.product.stock,
+                            backgroundColor: Colors.grey[200],
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              _getStockColor(availableStock),
+                            ),
+                          ),
+                          SizedBox(height: 5.h),
+                          Text(
+                            _getStockText(availableStock),
+                            style: TextStyle(
+                              color: _getStockColor(availableStock),
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 15.h),
 
                       // Line
                       Container(
@@ -503,263 +437,191 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           height: 1.5,
                         ),
                       ),
+                      SizedBox(height: 20.h),
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(
+                              color: AppColors.subTitle.withOpacity(0.5),
+                              width: 0.5,
+                            ),
+                          ),
+                        ),
+                      ),
                       SizedBox(height: 10.h),
-
-                      // Line
-                      // Container(
-                      //   decoration: BoxDecoration(
-                      //     border: Border(
-                      //       bottom: BorderSide(
-                      //         color: AppColors.subTitle.withOpacity(0.5),
-                      //         width: 0.5,
-                      //       ),
-                      //     ),
-                      //   ),
-                      // ),
-                      SizedBox(height: 24.h),
-
-                      // // Select Size
-                      // Row(
-                      //   children: [
-                      //     CustomTitle(
-                      //       title: "Select Size",
-                      //       color: AppColors.title,
-                      //       fontSize: 18.sp,
-                      //     ),
-                      //     SizedBox(width: 8.w),
-                      //     Text(
-                      //       selectedSize ??
-                      //           "Not selected", // Shows the actual size value
-                      //       style: TextStyle(
-                      //         fontSize: 16.sp,
-                      //         color: AppColors.primary,
-                      //         fontWeight: FontWeight.bold,
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-                      // Container(
-                      //   height: 60.h,
-                      //   padding: EdgeInsets.symmetric(vertical: 10.h),
-                      //   child: ListView.builder(
-                      //     shrinkWrap: true,
-                      //     scrollDirection: Axis.horizontal,
-                      //     itemCount: sizes.length,
-                      //     itemBuilder: (context, index) {
-                      //       final size = sizes[index];
-                      //       bool isSelected = size == selectedSize;
-                      //       return Container(
-                      //         margin: EdgeInsets.only(right: 10.w),
-                      //         child: GestureDetector(
-                      //           onTap: () {
-                      //             setState(() {
-                      //               selectedSize =
-                      //                   size; // Store the actual size value
-                      //             });
-                      //           },
-                      //           child: CustomFlashSale(
-                      //             text: size,
-                      //             onTap: () {
-                      //               setState(() {
-                      //                 selectedSize =
-                      //                     size; // Store the actual size value
-                      //               });
-                      //             },
-                      //             color:
-                      //                 isSelected
-                      //                     ? AppColors.primary
-                      //                     : AppColors.backgroundColor,
-                      //             textcolor:
-                      //                 isSelected
-                      //                     ? AppColors.text
-                      //                     : AppColors.title,
-                      //           ),
-                      //         ),
-                      //       );
-                      //     },
-                      //   ),
-                      // ),
-                      // // Line
-                      // Container(
-                      //   decoration: BoxDecoration(
-                      //     border: Border(
-                      //       bottom: BorderSide(
-                      //         color: AppColors.subTitle.withOpacity(0.5),
-                      //         width: 0.5,
-                      //       ),
-                      //     ),
-                      //   ),
-                      // ),
-                      // SizedBox(height: 24.h),
-                      // // Select Color
-                      // Row(
-                      //   children: [
-                      //     CustomTitle(
-                      //       title: "Select Color",
-                      //       color: AppColors.title,
-                      //       fontSize: 18.sp,
-                      //     ),
-                      //     SizedBox(width: 8.w),
-                      //     Text(
-                      //       selectedColor ??
-                      //           "Not selected", // Shows the actual size value
-                      //       style: TextStyle(
-                      //         fontSize: 16.sp,
-                      //         color: AppColors.primary,
-                      //         fontWeight: FontWeight.bold,
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-                      // Container(
-                      //   height: 60.h,
-                      //   padding: EdgeInsets.symmetric(vertical: 10.h),
-                      //   child: ListView.builder(
-                      //     shrinkWrap: true,
-                      //     scrollDirection: Axis.horizontal,
-                      //     itemCount: colors.length,
-                      //     itemBuilder: (context, index) {
-                      //       final color = colors[index];
-                      //       bool isSelectedColor = color == selectedColor;
-                      //       return Container(
-                      //         margin: EdgeInsets.only(right: 10.w),
-                      //         child: GestureDetector(
-                      //           onTap: () {
-                      //             setState(() {
-                      //               selectedColor =
-                      //                   color; // Store the actual size value
-                      //             });
-                      //           },
-                      //           child: CustomFlashSale(
-                      //             text: color,
-                      //             onTap: () {
-                      //               setState(() {
-                      //                 selectedColor =
-                      //                     color; // Store the actual size value
-                      //               });
-                      //             },
-                      //             color:
-                      //                 isSelectedColor
-                      //                     ? AppColors.primary
-                      //                     : AppColors.backgroundColor,
-                      //             textcolor:
-                      //                 isSelectedColor
-                      //                     ? AppColors.text
-                      //                     : AppColors.title,
-                      //           ),
-                      //         ),
-                      //       );
-                      //     },
-                      //   ),
-                      // ),
-                      // Container(
-                      //   decoration: BoxDecoration(
-                      //     border: Border(
-                      //       bottom: BorderSide(
-                      //         color: AppColors.subTitle.withOpacity(0.5),
-                      //         width: 0.5,
-                      //       ),
-                      //     ),
-                      //   ),
-                      // ),
-                      // SizedBox(height: 24.h),
-
                       // Quantity Selector
-                      Consumer<CartProvider>(
-                        builder: (context, cart, child) {
-                          // final quantity = cart.getProductQuantity(
-                          //   "${widget.product.id}",
-                          // ); // جلب الكمية الصحيحة
-                          // print(quantity);
-                          return Row(
-                            children: [
-                              Text(
-                                "Quantity",
-                                style: TextStyle(fontSize: 18.sp),
-                              ),
-                              SizedBox(width: 30.w),
-                              Container(
-                                width: 120.w,
-                                height: 37.h,
-                                // alignment: Alignment.center,
-                                padding: EdgeInsets.symmetric(
-                                  vertical: 5,
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(100),
-                                  border: Border.all(
-                                    color:
-                                        Provider.of<UiProvider>(
-                                              context,
-                                              listen: false,
-                                            ).isDark
-                                            ? AppColors.backgroundColor
-                                            : AppColors.backgroundDark,
-                                    width: 1,
+                      Row(
+                        children: [
+                          Consumer<CartProvider>(
+                            builder: (context, cart, child) {
+                              return Row(
+                                children: [
+                                  Text(
+                                    "Quantity",
+                                    style: TextStyle(fontSize: 18.sp),
                                   ),
-                                  color:
-                                      Provider.of<UiProvider>(
+                                  SizedBox(width: 30.w),
+                                  Container(
+                                    width: 120.w,
+                                    height: 37.h,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 5,
+                                      horizontal: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(100),
+                                      border: Border.all(
+                                        color:
+                                            Provider.of<UiProvider>(
+                                                  context,
+                                                  listen: false,
+                                                ).isDark
+                                                ? AppColors.backgroundColor
+                                                : AppColors.backgroundDark,
+                                        width: 1,
+                                      ),
+                                      color:
+                                          Provider.of<UiProvider>(
+                                                context,
+                                                listen: false,
+                                              ).isDark
+                                              ? AppColors.backgroundColorDark
+                                              : AppColors.background,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        // Decrease button
+                                        // InkWell(
+                                        //   onTap: () {
+                                        //     cartProvider.decreaseQuantity(
+                                        //       "${widget.product.id}",
+                                        //     );
+                                        //     setState(() {});
+                                        //   },
+                                        //   child: Icon(
+                                        //     Icons.remove,
+                                        //     color:
+                                        //         cartProvider.getProductQuantity(
+                                        //                   "${widget.product.id}",
+                                        //                 ) >
+                                        //                 0
+                                        //             ? Provider.of<UiProvider>(
+                                        //                   context,
+                                        //                   listen: false,
+                                        //                 ).isDark
+                                        //                 ? AppColors
+                                        //                     .backgroundColor
+                                        //                 : AppColors.title
+                                        //             : Colors.grey,
+                                        //   ),
+                                        // ),
+                                        InkWell(
+                                          onTap: () {
+                                            final wasDeleted = cartProvider
+                                                .decreaseQuantity(
+                                                  "${widget.product.id}",
+                                                );
+
+                                            if (wasDeleted) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    "The product was removed from the cart.",
+                                                    style: TextStyle(
+                                                      color: AppColors.text,
+                                                    ),
+                                                  ),
+                                                  backgroundColor: Colors.red
+                                                      .withOpacity(0.5),
+                                                  duration: Duration(
+                                                    seconds: 2,
+                                                  ),
+                                                ),
+                                              );
+                                            }
+
+                                            setState(() {});
+                                          },
+                                          child: Icon(
+                                            Icons.remove,
+                                            color:
+                                                cartProvider.getProductQuantity(
+                                                          "${widget.product.id}",
+                                                        ) >
+                                                        0
+                                                    ? Provider.of<UiProvider>(
+                                                          context,
+                                                          listen: false,
+                                                        ).isDark
+                                                        ? AppColors
+                                                            .backgroundColor
+                                                        : AppColors.title
+                                                    : Colors.grey,
+                                          ),
+                                        ),
+
+                                        // Quantity text
+                                        Text(
+                                          '${cartProvider.getProductQuantity("${widget.product.id}")}',
+                                          style: AppTextStyles.bodyMedium(
                                             context,
-                                            listen: false,
-                                          ).isDark
-                                          ? AppColors.backgroundColorDark
-                                          : AppColors.background,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    // Decrease button
-                                    InkWell(
-                                      onTap:
-                                          () => cart.decreaseQuantity(
-                                            "${widget.product.id}",
                                           ),
-                                      child: Icon(
-                                        Icons.remove,
-                                        color:
-                                            Provider.of<UiProvider>(
-                                                  context,
-                                                  listen: false,
-                                                ).isDark
-                                                ? AppColors.backgroundColor
-                                                : AppColors.title,
-                                      ),
-                                    ),
-                                    // SizedBox(width: 12.w),
+                                        ),
 
-                                    // Quantity text
-                                    Text(
-                                      '${cartProvider.getProductQuantity("${widget.product.id}")}', // عرض الكمية
-                                      style: AppTextStyles.bodyMedium(context),
-                                    ),
-
-                                    // SizedBox(width: 12.w),
-
-                                    // Increase button
-                                    InkWell(
-                                      onTap:
-                                          () => cart.increaseQuantity(
-                                            "${widget.product.id}",
+                                        // Increase button
+                                        InkWell(
+                                          onTap: () {
+                                            if (cart.getProductQuantity(
+                                                  "${widget.product.id}",
+                                                ) <
+                                                availableStock) {
+                                              cart.increaseQuantity(
+                                                "${widget.product.id}",
+                                              );
+                                              setState(() {});
+                                            } else {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    'Can not add - out of stock',
+                                                    style: TextStyle(
+                                                      color: AppColors.text,
+                                                    ),
+                                                  ),
+                                                  backgroundColor: Colors.blue
+                                                      .withOpacity(0.5),
+                                                  duration: Duration(
+                                                    seconds: 1,
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          },
+                                          child: Icon(
+                                            Icons.add,
+                                            color:
+                                                Provider.of<UiProvider>(
+                                                      context,
+                                                      listen: false,
+                                                    ).isDark
+                                                    ? AppColors.backgroundColor
+                                                    : AppColors.title,
                                           ),
-                                      child: Icon(
-                                        Icons.add,
-                                        color:
-                                            Provider.of<UiProvider>(
-                                                  context,
-                                                  listen: false,
-                                                ).isDark
-                                                ? AppColors.backgroundColor
-                                                : AppColors.title,
-                                      ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          );
-                        },
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -769,7 +631,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ),
         ],
       ),
-      // FloatingActionButtonLocation
       bottomNavigationBar: Container(
         width: double.maxFinite,
         height: 70.h,
@@ -800,40 +661,59 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               children: [
                 CustomTitle(title: "Total Price"),
                 Text(
-                  '\$${cartProvider.totalPrice.toStringAsFixed(2)}',
+                  '\$${(widget.product.price * cartProvider.getProductQuantity("${widget.product.id}")).toStringAsFixed(2)}',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                 ),
               ],
             ),
             Consumer<CartProvider>(
               builder: (context, cart, child) {
+                final quantity = cart.getProductQuantity(
+                  "${widget.product.id}",
+                );
                 return CustomButton(
                   color:
                       Provider.of<UiProvider>(context, listen: false).isDark
                           ? AppColors.backgroundColorDark
                           : AppColors.title,
-
-                  text: "Add to cart",
-
+                  text: quantity > 0 ? "Update Cart" : "Add to cart",
                   width: 200.w,
                   height: 50.h,
                   onTap: () {
-                    setState(() {});
-                    cart.addToCart(widget.product);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Item added to cart'),
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                    // الانتقال إلى صفحة السلة بعد الإضافة
-                    // Future.delayed(Duration(milliseconds: 300), () {
-                    //   Navigator.push(
-                    //     // ignore: use_build_context_synchronously
-                    //     context,
-                    //     MaterialPageRoute(builder: (_) => const RootScreen()),
-                    //   );
-                    // });
+                    if (availableStock > 0) {
+                      if (quantity == 0) {
+                        cart.addToCart(widget.product);
+                      }
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content:
+                              quantity > 0
+                                  ? Text(
+                                    'Cart updated',
+                                    style: TextStyle(color: AppColors.text),
+                                  )
+                                  : Text(
+                                    'Product added to cart',
+                                    style: TextStyle(color: AppColors.text),
+                                  ),
+                          backgroundColor: Colors.green.withOpacity(0.5),
+
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
+                      setState(() {});
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            "The product is out of stock.",
+                            style: TextStyle(color: AppColors.text),
+                          ),
+                          backgroundColor: Colors.red.withOpacity(0.5),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
+                    }
                   },
                 );
               },

@@ -41,6 +41,7 @@ class CustomSearchTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 40.h,
+
       // width: 250.w,
       child: TextFormField(
         initialValue: initialValue,
@@ -62,7 +63,7 @@ class CustomSearchTextField extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10).r,
-            borderSide: const BorderSide(color: AppColors.title),
+            borderSide: const BorderSide(color: AppColors.backgroundColor),
           ),
           hintText: hint,
           hintStyle: TextStyle(

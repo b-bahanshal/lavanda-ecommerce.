@@ -27,7 +27,7 @@ class CustomProductContainer extends StatelessWidget {
   final bool isFavorite;
   final void Function()? onFavoriteTap;
   final double rating;
-  final int? stock;
+  final String? stock;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +80,7 @@ class CustomProductContainer extends StatelessWidget {
                         imageUrl != null
                             ? CachedNetworkImage(
                               imageUrl: imageUrl!,
-                              fit: BoxFit.cover,
+                              fit: BoxFit.contain,
                               placeholder:
                                   (context, url) => Center(
                                     child: CircularProgressIndicator(
@@ -119,6 +119,7 @@ class CustomProductContainer extends StatelessWidget {
                     maxLines: 1,
                   ),
                 ),
+                SizedBox(height: 5.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -144,11 +145,9 @@ class CustomProductContainer extends StatelessWidget {
                     ),
                     Text(" | "),
                     Container(
-                      width: 85.w,
-                      height: 20.h,
                       padding: EdgeInsets.symmetric(
                         horizontal: 10,
-                        vertical: 2,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
                         border: Border.all(
@@ -171,7 +170,7 @@ class CustomProductContainer extends StatelessWidget {
                       ),
 
                       child: Text(
-                        "${stock} available",
+                        "$stock",
                         style: TextStyle(
                           fontSize: 11.sp,
                           color: AppColors.subTitle,

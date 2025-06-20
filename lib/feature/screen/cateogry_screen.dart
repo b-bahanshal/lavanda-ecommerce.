@@ -99,7 +99,7 @@ class _CateogryScreenState extends State<CateogryScreen> {
             return CustomProductContainer(
               productName: product.title,
               price: product.price,
-              stock: product.stock,
+              stock: product.availabilityStatus,
               imageUrl: product.thumbnail,
               onTap: () {
                 Navigator.push(

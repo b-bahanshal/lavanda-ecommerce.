@@ -86,17 +86,41 @@ class CartProvider with ChangeNotifier {
     }
   }
 
-  void decreaseQuantity(String productId) {
+  // void decreaseQuantity(String productId) {
+  //   final index = _cartItems.indexWhere(
+  //     (item) => item.product.id.toString() == productId.toString(),
+  //   );
+
+  //   if (index != -1) {
+  //     if (_cartItems[index].quantity > 1) {
+  //       _cartItems[index].quantity--;
+  //     } else {
+  //       // إزالة المنتج تماماً عندما تصل الكمية إلى 1
+  //       _cartItems.removeAt(index);
+  //     }
+  //     notifyListeners();
+  //   }
+  // }
+
+  /// تُعيد true إذا تم حذف المنتج من السلة
+  bool decreaseQuantity(String productId) {
     final index = _cartItems.indexWhere(
       (item) => item.product.id.toString() == productId.toString(),
     );
+
     if (index != -1) {
-      // السماح بالنقصان حتى الوصول للصفر
-      if (index < 0) {
+      if (_cartItems[index].quantity > 1) {
         _cartItems[index].quantity--;
         notifyListeners();
+        return false; // لم يتم الحذف
+      } else {
+        _cartItems.removeAt(index);
+        notifyListeners();
+        return true; // ✅ تم الحذف
       }
     }
+
+    return false;
   }
 
   /// Total cart price.

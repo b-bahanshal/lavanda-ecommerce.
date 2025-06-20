@@ -1,0 +1,166 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:iconly/iconly.dart';
+import 'package:provider/provider.dart';
+import 'package:store/core/theme/app_colors.dart';
+import 'package:store/feature/model/dark_mode_provider.dart';
+import 'package:store/feature/model/product_provider.dart';
+import 'package:store/feature/model/wish_list_provider.dart';
+import 'package:store/feature/screen/product_details_screen.dart';
+import 'package:store/feature/widget/custom_product_container.dart';
+import 'package:store/feature/widget/custom_search_text_field.dart';
+
+class ProductScreen extends StatefulWidget {
+  const ProductScreen({super.key});
+
+  @override
+  State<ProductScreen> createState() => _ProductScreenState();
+}
+
+class _ProductScreenState extends State<ProductScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // تحميل المنتجات من API عند فتح الصفحة
+    Provider.of<ProductProvider>(context, listen: false).allProducts;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Provider.of<UiProvider>(context).isDark;
+    final wishlist = Provider.of<WishlistProvider>(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor:
+            isDark ? AppColors.backgroundColorDark : AppColors.backgroundColor,
+        surfaceTintColor:
+            isDark ? AppColors.backgroundColorDark : AppColors.backgroundColor,
+        elevation: 0.05,
+        shadowColor:
+            isDark ? AppColors.backgroundColor : AppColors.backgroundColorDark,
+        leading: GestureDetector(
+          onTap: () => Navigator.pop(context),
+          child: Container(
+            width: 25.w,
+            height: 25.h,
+            margin: const EdgeInsets.only(left: 20),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color:
+                  isDark
+                      ? AppColors.backgroundColorDark
+                      : AppColors.backgroundColor.withOpacity(0.8),
+              border: Border.all(
+                color:
+                    isDark
+                        ? AppColors.backgroundColor
+                        : AppColors.title.withOpacity(0.5),
+                width: 0.5,
+              ),
+            ),
+            child: Icon(
+              Icons.arrow_back,
+              size: 20,
+              color:
+                  isDark
+                      ? AppColors.backgroundColor
+                      : AppColors.backgroundColorDark,
+            ),
+          ),
+        ),
+        title: Text("PRODUCT"),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          // ✅ خانة البحث تبقى ثابتة
+          Padding(
+            padding: const EdgeInsets.only(
+              left: 20.0,
+              top: 30,
+              right: 20.0,
+              bottom: 10.0,
+            ),
+            child: CustomSearchTextField(
+              hint: 'Search',
+              prefixIcon: IconlyBroken.search,
+              suffixIcon: IconlyLight.filter,
+              filled: true,
+              enabled: true,
+              onChanged: (query) {
+                Provider.of<ProductProvider>(
+                  context,
+                  listen: false,
+                ).searchProductsByName(query);
+              },
+            ),
+          ),
+
+          // ✅ المنتجات داخل Expanded
+          Expanded(
+            child: Consumer<ProductProvider>(
+              builder: (context, productProvider, child) {
+                final products = productProvider.allProducts;
+
+                // ✅ عرض في حالة لا توجد نتائج
+                if (products.isEmpty) {
+                  return Center(child: Text("No products found."));
+                }
+
+                return Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 16.h,
+                  ),
+                  child: GridView.builder(
+                    itemCount: products.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 15,
+                          childAspectRatio: 0.6,
+                        ),
+                    itemBuilder: (context, index) {
+                      final product = products[index];
+                      return CustomProductContainer(
+                        productName: product.title,
+                        price: product.price,
+                        stock: product.availabilityStatus,
+                        imageUrl: product.thumbnail,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (context) =>
+                                      ProductDetailsScreen(product: product),
+                            ),
+                          );
+                        },
+                        isFavorite: wishlist.wishlistItems.any(
+                          (item) => item.id == product.id,
+                        ),
+                        onFavoriteTap: () {
+                          if (wishlist.wishlistItems.any(
+                            (item) => item.id == product.id,
+                          )) {
+                            wishlist.removeFromWishlist(product.id.toString());
+                          } else {
+                            wishlist.addToWishlist(product);
+                          }
+                        },
+                        rating: product.rating,
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
