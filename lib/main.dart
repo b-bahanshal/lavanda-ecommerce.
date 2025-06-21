@@ -24,14 +24,14 @@ void main() {
         ChangeNotifierProvider(create: (_) => WishlistProvider()),
         ChangeNotifierProvider(create: (_) => ProductProvider()),
       ],
-      child: const NikeApp(),
+      child: const LavandaStore(),
     ), // Wrap your app
     // ),
   );
 }
 
-class NikeApp extends StatelessWidget {
-  const NikeApp({super.key});
+class LavandaStore extends StatelessWidget {
+  const LavandaStore({super.key});
 
   @override
   Widget build(BuildContext context) {
