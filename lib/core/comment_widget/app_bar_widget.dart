@@ -6,10 +6,7 @@ import 'package:lavanda/core/theme/app_font_style.dart';
 import 'package:lavanda/feature/model/dark_mode_provider.dart';
 
 class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
-  const AppBarWidget({super.key, required this.title, this.onTap});
-
-  final String title;
-  final void Function()? onTap;
+  const AppBarWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -35,10 +32,10 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("Good Morning", style: AppTextStyles.bodyMedium(context)),
+              Text("Hello", style: AppTextStyles.bodyLarge(context)),
               Row(
                 children: [
-                  Text("Bilal Ali", style: AppTextStyles.bodyLarge(context)),
+                  Text("Bilal Ali", style: AppTextStyles.bodyMedium(context)),
                 ],
               ),
             ],

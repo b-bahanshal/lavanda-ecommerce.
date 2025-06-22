@@ -18,17 +18,56 @@ class ProductScreen extends StatefulWidget {
 }
 
 class _ProductScreenState extends State<ProductScreen> {
+  late ScrollController _scrollController;
+  int _limit = 10;
+  int _skip = 0;
+  bool _isLoadingMore = false;
+  late Future<void> _initialFetch;
+
   @override
   void initState() {
     super.initState();
-    // تحميل المنتجات من API عند فتح الصفحة
-    Provider.of<ProductProvider>(context, listen: false).allProducts;
+    _scrollController = ScrollController()..addListener(_onScroll);
+    final productProvider = Provider.of<ProductProvider>(
+      context,
+      listen: false,
+    );
+    productProvider.clearProducts();
+    _initialFetch = productProvider.fetchProducts(limit: _limit, skip: _skip);
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 300) {
+      _loadMoreProducts();
+    }
+  }
+
+  void _loadMoreProducts() {
+    if (_isLoadingMore) return;
+
+    setState(() => _isLoadingMore = true);
+    _skip += _limit;
+
+    Provider.of<ProductProvider>(context, listen: false)
+        .fetchProducts(limit: _limit, skip: _skip)
+        .then((_) => setState(() => _isLoadingMore = false))
+        .catchError((e) => setState(() => _isLoadingMore = false));
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Provider.of<UiProvider>(context).isDark;
     final wishlist = Provider.of<WishlistProvider>(context);
+
+    // تحديد لون مؤشر التحميل حسب الوضع
+    final loadingColor = isDark ? Colors.white : AppColors.backgroundColorDark;
 
     return Scaffold(
       appBar: AppBar(
@@ -69,12 +108,11 @@ class _ProductScreenState extends State<ProductScreen> {
             ),
           ),
         ),
-        title: Text("PRODUCT"),
+        title: const Text("PRODUCT"),
         centerTitle: true,
       ),
       body: Column(
         children: [
-          // ✅ خانة البحث تبقى ثابتة
           Padding(
             padding: const EdgeInsets.only(
               left: 20.0,
@@ -96,66 +134,92 @@ class _ProductScreenState extends State<ProductScreen> {
               },
             ),
           ),
-
-          // ✅ المنتجات داخل Expanded
           Expanded(
-            child: Consumer<ProductProvider>(
-              builder: (context, productProvider, child) {
-                final products = productProvider.allProducts;
+            child: FutureBuilder(
+              future: _initialFetch,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(
+                    child: CircularProgressIndicator(color: loadingColor),
+                  );
+                } else if (snapshot.hasError) {
+                  return const Center(child: Text("Failed to load products."));
+                } else {
+                  return Consumer<ProductProvider>(
+                    builder: (context, productProvider, child) {
+                      final products = productProvider.allProducts;
 
-                // ✅ عرض في حالة لا توجد نتائج
-                if (products.isEmpty) {
-                  return Center(child: Text("No products found."));
-                }
+                      if (products.isEmpty) {
+                        return const Center(child: Text("No products found."));
+                      }
 
-                return Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 16.h,
-                  ),
-                  child: GridView.builder(
-                    itemCount: products.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 15,
-                          childAspectRatio: 0.6,
+                      return Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 16.h,
                         ),
-                    itemBuilder: (context, index) {
-                      final product = products[index];
-                      return CustomProductContainer(
-                        productName: product.title,
-                        price: product.price,
-                        stock: product.availabilityStatus,
-                        imageUrl: product.thumbnail,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder:
-                                  (context) =>
-                                      ProductDetailsScreen(product: product),
-                            ),
-                          );
-                        },
-                        isFavorite: wishlist.wishlistItems.any(
-                          (item) => item.id == product.id,
+                        child: GridView.builder(
+                          controller: _scrollController,
+                          itemCount: products.length + (_isLoadingMore ? 1 : 0),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 15,
+                                childAspectRatio: 0.6,
+                              ),
+                          itemBuilder: (context, index) {
+                            if (index < products.length) {
+                              final product = products[index];
+                              return CustomProductContainer(
+                                productName: product.title,
+                                price: product.price,
+                                stock: product.availabilityStatus,
+                                imageUrl: product.thumbnail,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => ProductDetailsScreen(
+                                            product: product,
+                                          ),
+                                    ),
+                                  );
+                                },
+                                isFavorite: wishlist.wishlistItems.any(
+                                  (item) => item.id == product.id,
+                                ),
+                                onFavoriteTap: () {
+                                  if (wishlist.wishlistItems.any(
+                                    (item) => item.id == product.id,
+                                  )) {
+                                    wishlist.removeFromWishlist(
+                                      product.id.toString(),
+                                    );
+                                  } else {
+                                    wishlist.addToWishlist(product);
+                                  }
+                                },
+                                rating: product.rating,
+                              );
+                            } else {
+                              // Loading indicator for pagination at the bottom
+                              return Center(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                                  child: CircularProgressIndicator(
+                                    color: loadingColor,
+                                  ),
+                                ),
+                              );
+                            }
+                          },
                         ),
-                        onFavoriteTap: () {
-                          if (wishlist.wishlistItems.any(
-                            (item) => item.id == product.id,
-                          )) {
-                            wishlist.removeFromWishlist(product.id.toString());
-                          } else {
-                            wishlist.addToWishlist(product);
-                          }
-                        },
-                        rating: product.rating,
                       );
                     },
-                  ),
-                );
+                  );
+                }
               },
             ),
           ),

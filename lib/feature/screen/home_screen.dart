@@ -13,7 +13,6 @@ import 'package:lavanda/feature/model/dark_mode_provider.dart';
 import 'package:lavanda/feature/model/product_model.dart';
 import 'package:lavanda/feature/model/product_provider.dart';
 import 'package:lavanda/feature/model/wish_list_provider.dart';
-import 'package:lavanda/feature/screen/cart_screen.dart';
 import 'package:lavanda/feature/screen/cateogry_screen.dart';
 import 'package:lavanda/feature/screen/product_details_screen.dart';
 import 'package:lavanda/feature/screen/product_screen.dart';
@@ -33,10 +32,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
 
+  late Future<List<Product>> _productsFuture; // <-- هنا نخزن المستقبل
+
   Future<List<Product>> fetchProducts() async {
     try {
       final response = await http
-          .get(Uri.parse('https://dummyjson.com/products?limit=100'))
+          .get(Uri.parse('https://dummyjson.com/products?limit=600'))
           .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
@@ -77,19 +78,18 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   @override
+  void initState() {
+    _productsFuture = fetchProducts(); // <-- نستدعي الدالة مرة واحدة فقط
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final wishlist = Provider.of<WishlistProvider>(context);
     final isDark = Provider.of<UiProvider>(context).isDark;
 
     return Scaffold(
-      appBar: AppBarWidget(
-        title: "Mukalla, Yemen",
-        onTap: () {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (context) => CartScreen()));
-        },
-      ),
+      appBar: AppBarWidget(),
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -118,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // Categories (from products)
               FutureBuilder<List<Product>>(
-                future: fetchProducts(),
+                future: _productsFuture,
                 builder: (context, snapshot) {
                   final productProvider = Provider.of<ProductProvider>(
                     context,
@@ -178,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           );
 
                           return Container(
-                            margin: EdgeInsets.only(right: 35),
+                            margin: EdgeInsets.only(right: 10.h),
                             child: CustomCategory(
                               text: category,
                               imageUrl:
@@ -252,7 +252,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // Products Grid
               FutureBuilder<List<Product>>(
-                future: fetchProducts(),
+                future: _productsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return Padding(
@@ -287,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisCount: 2,
                         mainAxisSpacing: 10,
                         crossAxisSpacing: 15,
-                        childAspectRatio: 0.6,
+                        childAspectRatio: 0.5.h,
                       ),
                       itemCount: 14,
                       itemBuilder: (context, index) {
@@ -314,7 +314,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             (item) => item.id == product.id,
                           ),
                           onFavoriteTap: () {
-                            // يمكنك تفعيل منطق الإضافة/الحذف من المفضلة هنا
+                            if (wishlist.wishlistItems.any(
+                              (item) => item.id == product.id,
+                            )) {
+                              wishlist.removeFromWishlist(
+                                product.id.toString(),
+                              );
+                            } else {
+                              wishlist.addToWishlist(product);
+                            }
                           },
                           rating: product.rating,
                         );

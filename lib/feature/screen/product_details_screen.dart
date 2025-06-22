@@ -374,7 +374,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               ),
                             ],
                           ),
-                          SizedBox(width: 80.w),
+                          SizedBox(width: 40.w),
 
                           Text(
                             '\$ ${widget.product.price.toStringAsFixed(2)}',
