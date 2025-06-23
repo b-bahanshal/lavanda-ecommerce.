@@ -285,9 +285,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       physics: const NeverScrollableScrollPhysics(),
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
-                        mainAxisSpacing: 10,
+                        mainAxisSpacing: 0,
                         crossAxisSpacing: 15,
-                        childAspectRatio: 0.5.h,
+                        childAspectRatio: 0.48.h,
                       ),
                       itemCount: 14,
                       itemBuilder: (context, index) {
