@@ -274,7 +274,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                     });
                                   }
                                 },
-                                child: Container(
+                                child: SizedBox(
                                   width: 60.w,
                                   child: Icon(
                                     isFavorite

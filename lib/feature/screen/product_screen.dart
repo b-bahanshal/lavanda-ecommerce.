@@ -19,7 +19,7 @@ class ProductScreen extends StatefulWidget {
 
 class _ProductScreenState extends State<ProductScreen> {
   late ScrollController _scrollController;
-  int _limit = 10;
+  final int _limit = 10;
   int _skip = 0;
   bool _isLoadingMore = false;
   late Future<void> _initialFetch;

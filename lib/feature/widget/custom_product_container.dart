@@ -339,11 +339,13 @@ class CustomProductContainer extends StatelessWidget {
                 SizedBox(height: 8.h),
 
                 // Product Name
-                Text(
-                  productName,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodyLarge(context),
+                Flexible(
+                  child: Text(
+                    productName,
+                    maxLines: 1,
+                    // overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodyLarge(context),
+                  ),
                 ),
 
                 SizedBox(height: 6.h),
@@ -372,6 +374,12 @@ class CustomProductContainer extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
+                        border: Border.all(
+                          color:
+                              isDark
+                                  ? AppColors.background
+                                  : Colors.transparent,
+                        ),
                         color:
                             isDark
                                 ? AppColors.backgroundColorDark
