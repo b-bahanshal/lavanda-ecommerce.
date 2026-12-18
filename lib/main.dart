@@ -12,11 +12,12 @@ import 'package:lavanda/feature/model/wish_list_provider.dart';
 void main() {
   runApp(
     // const NikeApp(),
-    DevicePreview(
-      enabled: true,
-      // enabled: !kReleaseMode,
-      builder:
-          (context) => MultiProvider(
+    // DevicePreview(
+    //   enabled: true,
+    //   // enabled: !kReleaseMode,
+    //   builder:
+          // (context) =>
+           MultiProvider(
             providers: [
               ChangeNotifierProvider(create: (_) => UiProvider()),
               ChangeNotifierProvider(create: (_) => CartProvider()),
@@ -25,7 +26,7 @@ void main() {
             ],
             child: const LavandaStore(),
           ), // Wrap your app
-    ),
+    // ),
   );
 }
 

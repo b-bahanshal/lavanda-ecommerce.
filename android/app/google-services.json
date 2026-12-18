@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "24229774115",
+    "project_id": "e-commercial-2239f",
+    "storage_bucket": "e-commercial-2239f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:24229774115:android:b605f2d5e31f08c9da8296",
+        "android_client_info": {
+          "package_name": "com.example.store"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDeskS3CODohsjR80vnBJ67kgAS4y7jNqI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
